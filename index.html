@@ -1,0 +1,2033 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwMTUzMjA5NzAxNTYwMTczMTk2NCIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjX2Q1OWE3YjU1Yzc4YjZhYWZfaW5kZXguaHRtbC0zNTkifSwiZXhwIjoxNzk3MjI4NDkzLCJpYXQiOjE3OTcyMjQ4OTMsImFsZyI6IlJTMjU2In0.Ycg8GRLyr0B-2UYI4D0QJ5J_MkfA8BIi-U0iEK_PtHM3fA5cBq7IwRiWKUnf-SxZMX9s8Q-FvgYwULFiTBNSBIkJb9d1wFXQ_m8XQsv7hdQiClAf4Z-aRsct_kxFVEI5bWJWvyW6p80vZfZX_zn5tmAIjdyiJ3SUn5ilbxt__MST7o5LnAYMY4yLXetH1ULwheFaavFInvznFulFJXnbNlNPh_YW57WceVIKkjK5rPsrZ05rundaEcM_uu75Kgx55_vRgR5gPvdqqMtpSxFRdny_HqalUiECeOo2WcVfGdgsTWfXcXbPGmfOXCdzteXvo89wD-Co12KWy_jqp_AeOQ","c_d59a7b55c78b6aaf_index.html-359")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3.5-flash-lite","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025","gemini-3-flash-preview","gemini-3.8-flash"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SHIVAM BIND // Network, IT Support &amp; Cybersecurity Portfolio</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter, Space Grotesk & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Space+Grotesk:wght@700;800&amp;display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#050806',
+            panel: '#0a100c',
+            panelhover: '#0f1812',
+            gridborder: '#142419',
+            neon: '#00ff66',
+            neondim: '#22c55e',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg-obsidian: #050806;
+      --neon-green: #00ff66;
+      --neon-dim: rgba(0, 255, 102, 0.14);
+    }
+
+    body {
+      background-color: #050806;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+
+    /* Subtle dark green tactical matrix grid */
+    .matrix-grid {
+      background-size: 44px 44px;
+      background-image:
+        linear-gradient(to right, rgba(0, 255, 102, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 255, 102, 0.045) 1px, transparent 1px);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050806;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #163320;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #00ff66;
+    }
+
+    /* Blueprint Typography Guidelines */
+    .blueprint-row {
+      position: relative;
+      display: inline-block;
+    }
+    .blueprint-line-top {
+      position: absolute;
+      top: 14%;
+      left: -6px;
+      right: -36px;
+      height: 1px;
+      background: rgba(0, 255, 102, 0.25);
+      pointer-events: none;
+    }
+    .blueprint-line-mid {
+      position: absolute;
+      top: 38%;
+      left: -6px;
+      right: -36px;
+      height: 1px;
+      border-top: 1px dashed rgba(0, 255, 102, 0.2);
+      pointer-events: none;
+    }
+    .blueprint-line-base {
+      position: absolute;
+      bottom: 14%;
+      left: -6px;
+      right: -36px;
+      height: 1px;
+      background: rgba(0, 255, 102, 0.3);
+      pointer-events: none;
+    }
+
+    /* HUD Corner Brackets */
+    .hud-frame {
+      position: relative;
+    }
+    .hud-corner {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-color: #00ff66;
+      pointer-events: none;
+      z-index: 20;
+    }
+    .hud-tl { top: -1px; left: -1px; border-top: 2px solid #00ff66; border-left: 2px solid #00ff66; }
+    .hud-tr { top: -1px; right: -1px; border-top: 2px solid #00ff66; border-right: 2px solid #00ff66; }
+    .hud-bl { bottom: -1px; left: -1px; border-bottom: 2px solid #00ff66; border-left: 2px solid #00ff66; }
+    .hud-br { bottom: -1px; right: -1px; border-bottom: 2px solid #00ff66; border-right: 2px solid #00ff66; }
+
+    /* Neon Glow Button */
+    .btn-neon-pill {
+      box-shadow: 0 0 22px rgba(0, 255, 102, 0.16), inset 0 0 12px rgba(0, 255, 102, 0.08);
+      transition: all 0.25s ease;
+    }
+    .btn-neon-pill:hover {
+      box-shadow: 0 0 30px rgba(0, 255, 102, 0.35), inset 0 0 16px rgba(0, 255, 102, 0.2);
+      background-color: rgba(0, 255, 102, 0.14);
+    }
+
+    /* Card Hover Glow */
+    .hud-card {
+      background: rgba(10, 16, 12, 0.88);
+      border: 1px solid #142419;
+      transition: all 0.25s ease;
+    }
+    .hud-card:hover {
+      border-color: rgba(0, 255, 102, 0.45);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.65), 0 0 18px rgba(0, 255, 102, 0.07);
+      transform: translateY(-2px);
+    }
+
+    /* Backlit Portrait Portal Glow */
+    .portal-backdrop {
+      background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.95) 0%, rgba(220, 252, 231, 0.88) 42%, rgba(0, 255, 102, 0.22) 70%, rgba(5, 8, 6, 0.98) 100%);
+    }
+
+    /* Scanline subtle overlay */
+    .scanlines {
+      background: linear-gradient(
+        to bottom,
+        rgba(255,255,255,0),
+        rgba(255,255,255,0) 50%,
+        rgba(0,255,102,0.03) 50%,
+        rgba(0,255,102,0.03)
+      );
+      background-size: 100% 4px;
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:JetBrains Mono, monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.inset-x-12{left:3rem;right:3rem}.inset-x-3{left:0.75rem;right:0.75rem}.-bottom-1\.5{bottom:-0.375rem}.-left-\[31px\]{left:-31px}.-right-20{right:-5rem}.-right-24{right:-6rem}.bottom-0{bottom:0px}.bottom-3{bottom:0.75rem}.bottom-6{bottom:1.5rem}.bottom-\[7\%\]{bottom:7%}.left-1\/2{left:50%}.left-3{left:0.75rem}.right-3{right:0.75rem}.right-6{right:1.5rem}.top-0{top:0px}.top-1\/2{top:50%}.top-3{top:0.75rem}.top-4{top:1rem}.top-6{top:1.5rem}.top-\[31\%\]{top:31%}.top-\[6\%\]{top:6%}.z-10{z-index:10}.z-20{z-index:20}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.my-auto{margin-top:auto;margin-bottom:auto}.mb-0\.5{margin-bottom:0.125rem}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mb-6{margin-bottom:1.5rem}.mb-8{margin-bottom:2rem}.ml-1{margin-left:0.25rem}.ml-2{margin-left:0.5rem}.ml-3{margin-left:0.75rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-8{margin-top:2rem}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.aspect-\[4\/4\.7\]{aspect-ratio:4/4.7}.h-1{height:0.25rem}.h-1\.5{height:0.375rem}.h-16{height:4rem}.h-2{height:0.5rem}.h-3{height:0.75rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-\[1\.5px\]{height:1.5px}.h-\[88\%\]{height:88%}.h-full{height:100%}.max-h-\[360px\]{max-height:360px}.max-h-\[88vh\]{max-height:88vh}.min-h-\[220px\]{min-height:220px}.min-h-\[calc\(100vh-4rem\)\]{min-height:calc(100vh - 4rem)}.w-1{width:0.25rem}.w-1\.5{width:0.375rem}.w-2{width:0.5rem}.w-3{width:0.75rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-\[86\%\]{width:86%}.w-auto{width:auto}.w-full{width:100%}.w-px{width:1px}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-6xl{max-width:72rem}.max-w-7xl{max-width:80rem}.max-w-\[380px\]{max-width:380px}.max-w-xl{max-width:36rem}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.translate-y-24{--tw-translate-y:6rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes ping{75%, 100%{transform:scale(2);opacity:0}}.animate-ping{animation:ping 1s cubic-bezier(0, 0, 0.2, 1) infinite}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.list-inside{list-style-position:inside}.list-disc{list-style-type:disc}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-10{gap:2.5rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.gap-6{gap:1.5rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.875rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.875rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.self-start{align-self:flex-start}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.scroll-smooth{scroll-behavior:smooth}.break-all{word-break:break-all}.rounded{border-radius:0.25rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-l{border-left-width:1px}.border-l-4{border-left-width:4px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-gridborder{--tw-border-opacity:1;border-color:rgb(20 36 25 / var(--tw-border-opacity, 1))}.border-gridborder\/80{border-color:rgb(20 36 25 / 0.8)}.border-neon{--tw-border-opacity:1;border-color:rgb(0 255 102 / var(--tw-border-opacity, 1))}.border-neon\/25{border-color:rgb(0 255 102 / 0.25)}.border-neon\/30{border-color:rgb(0 255 102 / 0.3)}.border-neon\/35{border-color:rgb(0 255 102 / 0.35)}.border-neon\/40{border-color:rgb(0 255 102 / 0.4)}.border-neon\/50{border-color:rgb(0 255 102 / 0.5)}.border-neon\/60{border-color:rgb(0 255 102 / 0.6)}.border-neon\/70{border-color:rgb(0 255 102 / 0.7)}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-l-neon{--tw-border-opacity:1;border-left-color:rgb(0 255 102 / var(--tw-border-opacity, 1))}.bg-\[\#0a120d\]{--tw-bg-opacity:1;background-color:rgb(10 18 13 / var(--tw-bg-opacity, 1))}.bg-black\/80{background-color:rgb(0 0 0 / 0.8)}.bg-gridborder{--tw-bg-opacity:1;background-color:rgb(20 36 25 / var(--tw-bg-opacity, 1))}.bg-neon{--tw-bg-opacity:1;background-color:rgb(0 255 102 / var(--tw-bg-opacity, 1))}.bg-neon\/10{background-color:rgb(0 255 102 / 0.1)}.bg-obsidian{--tw-bg-opacity:1;background-color:rgb(5 8 6 / var(--tw-bg-opacity, 1))}.bg-obsidian\/70{background-color:rgb(5 8 6 / 0.7)}.bg-obsidian\/80{background-color:rgb(5 8 6 / 0.8)}.bg-obsidian\/85{background-color:rgb(5 8 6 / 0.85)}.bg-obsidian\/90{background-color:rgb(5 8 6 / 0.9)}.bg-panel{--tw-bg-opacity:1;background-color:rgb(10 16 12 / var(--tw-bg-opacity, 1))}.bg-panel\/60{background-color:rgb(10 16 12 / 0.6)}.bg-panel\/80{background-color:rgb(10 16 12 / 0.8)}.object-cover{object-fit:cover}.object-top{object-position:top}.p-1{padding:0.25rem}.p-1\.5{padding:0.375rem}.p-2{padding:0.5rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-12{padding-top:3rem;padding-bottom:3rem}.py-16{padding-top:4rem;padding-bottom:4rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-8{padding-top:2rem;padding-bottom:2rem}.pb-4{padding-bottom:1rem}.pl-6{padding-left:1.5rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.pt-4{padding-top:1rem}.pt-8{padding-top:2rem}.text-center{text-align:center}.font-display{font-family:Space Grotesk, sans-serif}.font-mono{font-family:JetBrains Mono, monospace}.font-sans{font-family:Inter, sans-serif}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-normal{font-weight:400}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-\[1\.03\]{line-height:1.03}.leading-\[1\.1\]{line-height:1.1}.leading-relaxed{line-height:1.625}.tracking-\[0\.14em\]{letter-spacing:0.14em}.tracking-\[0\.16em\]{letter-spacing:0.16em}.tracking-\[0\.18em\]{letter-spacing:0.18em}.tracking-\[0\.22em\]{letter-spacing:0.22em}.tracking-\[0\.25em\]{letter-spacing:0.25em}.tracking-\[0\.2em\]{letter-spacing:0.2em}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-\[\#070b08\]{--tw-text-opacity:1;color:rgb(7 11 8 / var(--tw-text-opacity, 1))}.text-neon{--tw-text-opacity:1;color:rgb(0 255 102 / var(--tw-text-opacity, 1))}.text-neon\/50{color:rgb(0 255 102 / 0.5)}.text-neon\/60{color:rgb(0 255 102 / 0.6)}.text-obsidian{--tw-text-opacity:1;color:rgb(5 8 6 / var(--tw-text-opacity, 1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.placeholder-slate-500::placeholder{--tw-placeholder-opacity:1;color:rgb(100 116 139 / var(--tw-placeholder-opacity, 1))}.opacity-0{opacity:0}.opacity-80{opacity:0.8}.opacity-90{opacity:0.9}.shadow-\[0_0_12px_\#00ff66\]{--tw-shadow:0 0 12px #00ff66;--tw-shadow-colored:0 0 12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_0_12px_rgba\(0\2c 255\2c 102\2c 0\.2\)\]{--tw-shadow:0 0 12px rgba(0,255,102,0.2);--tw-shadow-colored:0 0 12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_0_25px_rgba\(0\2c 255\2c 102\2c 0\.2\)\]{--tw-shadow:0 0 25px rgba(0,255,102,0.2);--tw-shadow-colored:0 0 25px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_0_40px_rgba\(0\2c 255\2c 102\2c 0\.15\)\]{--tw-shadow:0 0 40px rgba(0,255,102,0.15);--tw-shadow-colored:0 0 40px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.drop-shadow-\[0_0_20px_rgba\(0\2c 0\2c 0\2c 0\.9\)\]{--tw-drop-shadow:drop-shadow(0 0 20px rgba(0,0,0,0.9));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.duration-500{transition-duration:500ms}.selection\:bg-neon *::selection{--tw-bg-opacity:1;background-color:rgb(0 255 102 / var(--tw-bg-opacity, 1))}.selection\:text-obsidian *::selection{--tw-text-opacity:1;color:rgb(5 8 6 / var(--tw-text-opacity, 1))}.selection\:bg-neon::selection{--tw-bg-opacity:1;background-color:rgb(0 255 102 / var(--tw-bg-opacity, 1))}.selection\:text-obsidian::selection{--tw-text-opacity:1;color:rgb(5 8 6 / var(--tw-text-opacity, 1))}.hover\:border-neon:hover{--tw-border-opacity:1;border-color:rgb(0 255 102 / var(--tw-border-opacity, 1))}.hover\:border-neon\/50:hover{border-color:rgb(0 255 102 / 0.5)}.hover\:border-neon\/60:hover{border-color:rgb(0 255 102 / 0.6)}.hover\:bg-emerald-400:hover{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.hover\:bg-neon\/10:hover{background-color:rgb(0 255 102 / 0.1)}.hover\:bg-neon\/20:hover{background-color:rgb(0 255 102 / 0.2)}.hover\:bg-obsidian:hover{--tw-bg-opacity:1;background-color:rgb(5 8 6 / var(--tw-bg-opacity, 1))}.hover\:text-neon:hover{--tw-text-opacity:1;color:rgb(0 255 102 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.hover\:opacity-100:hover{opacity:1}.focus\:border-neon:focus{--tw-border-opacity:1;border-color:rgb(0 255 102 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.group:hover .group-hover\:translate-y-1{--tw-translate-y:0.25rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:bg-neon{--tw-bg-opacity:1;background-color:rgb(0 255 102 / var(--tw-bg-opacity, 1))}.group:hover .group-hover\:text-obsidian{--tw-text-opacity:1;color:rgb(5 8 6 / var(--tw-text-opacity, 1))}@media (min-width: 640px){.sm\:inset-x-16{left:4rem;right:4rem}.sm\:-left-\[39px\]{left:-39px}.sm\:ml-4{margin-left:1rem}.sm\:inline-block{display:inline-block}.sm\:flex{display:flex}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:self-center{align-self:center}.sm\:p-4{padding:1rem}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:p-7{padding:1.75rem}.sm\:p-8{padding:2rem}.sm\:px-8{padding-left:2rem;padding-right:2rem}.sm\:pl-8{padding-left:2rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-5xl{font-size:3rem;line-height:1}.sm\:text-\[15px\]{font-size:15px}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 768px){.md\:col-span-2{grid-column:span 2 / span 2}.md\:flex{display:flex}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:flex-row{flex-direction:row}.md\:items-center{align-items:center}.md\:pl-16{padding-left:4rem}}@media (min-width: 1024px){.lg\:col-span-2{grid-column:span 2 / span 2}.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-6{grid-column:span 6 / span 6}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:flex{display:flex}.lg\:hidden{display:none}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.lg\:justify-end{justify-content:flex-end}.lg\:gap-8{gap:2rem}.lg\:py-16{padding-top:4rem;padding-bottom:4rem}}@media (min-width: 1280px){.xl\:left-5{left:1.25rem}.xl\:text-\[2\.95rem\]{font-size:2.95rem}.xl\:text-\[3\.5rem\]{font-size:3.5rem}}</style></head>
+<body class="bg-obsidian text-slate-100 font-sans matrix-grid selection:bg-neon selection:text-obsidian">
+
+  <!-- Toast Notification (No alert() used) -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-[#0a120d] border border-neon/60 text-slate-100 px-4 py-3 rounded-lg shadow-[0_0_25px_rgba(0,255,102,0.2)] flex items-center gap-3 font-mono text-xs">
+      <span class="w-2 h-2 rounded-full bg-neon animate-ping"></span>
+      <span id="toast-msg">ACTION EXECUTED</span>
+    </div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-obsidian/90 backdrop-blur-md border-b border-gridborder">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Left Monogram Badge -->
+      <a href="#home" class="flex items-center gap-3 group">
+        <div class="w-9 h-9 rounded-md border border-neon/70 bg-neon/10 flex items-center justify-center font-mono font-bold text-xs text-neon shadow-[0_0_12px_rgba(0,255,102,0.2)] group-hover:bg-neon group-hover:text-obsidian transition-colors">
+          SB
+        </div>
+        <span class="font-mono font-bold text-xs sm:text-sm tracking-[0.2em] text-white uppercase">
+          SHIVAM BIND
+        </span>
+      </a>
+
+      <!-- Center/Right Navigation Links -->
+      <nav id="desktop-nav" class="hidden lg:flex items-center gap-6 font-mono text-[11px] tracking-[0.16em] text-slate-400">
+        <a href="#home" data-nav="home" class="nav-link text-white relative py-1 hover:text-neon transition-colors">
+          HOME
+          <span class="nav-dot absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-neon"></span>
+        </a>
+        <a href="#about" data-nav="about" class="nav-link relative py-1 hover:text-neon transition-colors">ABOUT</a>
+        <a href="#education" data-nav="education" class="nav-link relative py-1 hover:text-neon transition-colors">EDUCATION</a>
+        <a href="#skills" data-nav="skills" class="nav-link relative py-1 hover:text-neon transition-colors">SKILLS</a>
+        <a href="#experience" data-nav="experience" class="nav-link relative py-1 hover:text-neon transition-colors">EXPERIENCE</a>
+        <a href="#projects" data-nav="projects" class="nav-link relative py-1 hover:text-neon transition-colors">PROJECTS</a>
+        <a href="#certifications" data-nav="certifications" class="nav-link relative py-1 hover:text-neon transition-colors">CERTIFICATIONS</a>
+        <a href="#contact" data-nav="contact" class="nav-link relative py-1 hover:text-neon transition-colors">CONTACT</a>
+      </nav>
+
+      <!-- Utility Actions -->
+      <div class="flex items-center gap-2">
+        <button onclick="openResumeModal()" class="px-3 py-1.5 rounded border border-neon/40 bg-neon/10 hover:bg-neon/20 font-mono text-[11px] tracking-wider text-neon transition flex items-center gap-1.5">
+          <span>CV // VIEW</span>
+        </button>
+        <button onclick="copyFullHTML()" class="px-3 py-1.5 rounded border border-gridborder bg-panel hover:border-neon/50 font-mono text-[11px] tracking-wider text-slate-300 hover:text-neon transition hidden sm:flex items-center gap-1.5" title="Copy single-file HTML code for GitHub Pages">
+          <span>COPY CODE</span>
+        </button>
+        <!-- Mobile Menu Toggle -->
+        <button onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded border border-gridborder bg-panel text-slate-300 hover:text-neon" aria-label="Toggle Menu">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Navigation -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-panel border-b border-gridborder px-4 py-3">
+      <div class="grid grid-cols-2 gap-2 font-mono text-xs tracking-wider text-slate-300">
+        <a href="#home" onclick="toggleMobileMenu()" class="py-1.5 hover:text-neon">01. HOME</a>
+        <a href="#about" onclick="toggleMobileMenu()" class="py-1.5 hover:text-neon">02. ABOUT</a>
+        <a href="#education" onclick="toggleMobileMenu()" class="py-1.5 hover:text-neon">03. EDUCATION</a>
+        <a href="#skills" onclick="toggleMobileMenu()" class="py-1.5 hover:text-neon">04. SKILLS</a>
+        <a href="#experience" onclick="toggleMobileMenu()" class="py-1.5 hover:text-neon">05. EXPERIENCE</a>
+        <a href="#projects" onclick="toggleMobileMenu()" class="py-1.5 hover:text-neon">06. PROJECTS</a>
+        <a href="#certifications" onclick="toggleMobileMenu()" class="py-1.5 hover:text-neon">07. CERTIFICATIONS</a>
+        <a href="#contact" onclick="toggleMobileMenu()" class="py-1.5 hover:text-neon">08. CONTACT</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Left Fixed Vertical Social & Quick-Copy Rail -->
+  <aside class="fixed left-3 xl:left-5 top-1/2 -translate-y-1/2 z-30 hidden md:flex flex-col items-center gap-5 py-4 px-2 rounded-full bg-panel/80 backdrop-blur-md border border-gridborder">
+    <a href="https://github.com/" target="_blank" rel="noopener noreferrer" class="text-slate-400 hover:text-neon transition-colors p-1" title="GitHub Profile">
+      <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path></svg>
+    </a>
+    <a href="https://www.linkedin.com/in/shivam-bind-it/" target="_blank" rel="noopener noreferrer" class="text-slate-400 hover:text-neon transition-colors p-1" title="LinkedIn: shivam-bind-it">
+      <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"></path></svg>
+    </a>
+    <button onclick="copyText('shivambind9092@gmail.com', 'EMAIL COPIED: shivambind9092@gmail.com')" class="text-slate-400 hover:text-neon transition-colors p-1" title="Copy Email: shivambind9092@gmail.com">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+    </button>
+    <button onclick="copyText('+91 8451890845', 'PHONE COPIED: +91 8451890845')" class="text-slate-400 hover:text-neon transition-colors p-1" title="Copy Phone: +91 8451890845">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+    </button>
+    <div class="w-px h-8 bg-gridborder"></div>
+  </aside>
+
+  <!-- Main Content Container -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-8 md:pl-16">
+
+    <!-- 1. HERO SECTION (Asymmetric 2-Column HUD Layout matching reference) -->
+    <section id="home" class="min-h-[calc(100vh-4rem)] py-12 lg:py-16 flex flex-col justify-between border-b border-gridborder relative">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center my-auto">
+
+        <!-- Left Column: Blueprint Display Typography & Decode Effect -->
+        <div class="lg:col-span-7 space-y-6">
+          <!-- Intro Tag -->
+          <div class="flex items-center gap-3 font-mono text-xs tracking-[0.22em] text-neon uppercase">
+            <span class="w-8 h-[1.5px] bg-neon inline-block"></span>
+            <span>I'M SHIVAM BIND</span>
+          </div>
+
+          <!-- Stacked Massive Display Headline with Blueprint Guides -->
+          <div class="space-y-1 select-none py-1">
+            <!-- Row 1 -->
+            <div class="blueprint-row">
+              <span class="blueprint-line-top"></span>
+              <span class="blueprint-line-base"></span>
+              <h1 class="scramble-text font-display font-extrabold text-4xl sm:text-5xl xl:text-[3.5rem] leading-[1.03] tracking-tight text-white uppercase" data-value="CYBERSECURITY">CYBERSECURITY</h1>
+            </div>
+            <br>
+
+            <!-- Row 2 with Typographic Blueprint Labels -->
+            <div class="blueprint-row">
+              <span class="blueprint-line-top"></span>
+              <span class="blueprint-line-mid"></span>
+              <span class="blueprint-line-base"></span>
+              <span class="hidden sm:inline-block font-mono text-[9px] text-neon/60 absolute -right-24 top-[6%]">cap height</span>
+              <span class="hidden sm:inline-block font-mono text-[9px] text-neon/50 absolute -right-20 top-[31%]">x-height</span>
+              <span class="hidden sm:inline-block font-mono text-[9px] text-neon/60 absolute -right-20 bottom-[7%]">baseline</span>
+              <div class="scramble-text font-display font-extrabold text-4xl sm:text-5xl xl:text-[3.5rem] leading-[1.03] tracking-tight text-white uppercase" data-value="ANALYST.">ANALYST.</div>
+            </div>
+            <br>
+
+            <!-- Row 3 Neon Green Accent -->
+            <div class="blueprint-row">
+              <div class="scramble-text font-display font-extrabold text-3xl sm:text-4xl xl:text-[2.95rem] leading-[1.1] tracking-wider text-neon uppercase" data-value="NETWORKING.">NETWORKING.</div>
+            </div>
+            <br>
+
+            <!-- Row 4 with Blueprint Guides -->
+            <div class="blueprint-row">
+              <span class="blueprint-line-top"></span>
+              <span class="blueprint-line-base"></span>
+              <span class="hidden sm:inline-block font-mono text-[9px] text-neon/60 absolute -right-24 top-[6%]">cap height</span>
+              <span class="hidden sm:inline-block font-mono text-[9px] text-neon/60 absolute -right-20 bottom-[7%]">baseline</span>
+              <div class="scramble-text font-display font-extrabold text-4xl sm:text-5xl xl:text-[3.5rem] leading-[1.03] tracking-tight text-white uppercase" data-value="BUILDER.">BUILDER.</div>
+            </div>
+          </div>
+
+          <!-- Bio Summary Paragraph -->
+          <p class="text-slate-400 text-sm sm:text-[15px] leading-relaxed max-w-xl font-normal pt-2">
+            B.Sc. Information Technology graduate (<span class="text-slate-200 font-medium">CGPA 8.42/10</span>) focused on cybersecurity operations, CCNA-level network architecture, Linux systems, and full-stack security-conscious development. Passionate about defending infrastructure and solving real-world technical challenges.
+          </p>
+
+          <!-- Action CTA Row -->
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <a href="#projects" class="btn-neon-pill px-6 py-3 rounded-full border border-neon bg-neon/10 font-mono text-xs font-semibold tracking-[0.16em] text-neon uppercase inline-flex items-center gap-2.5">
+              <span>EXPLORE MY WORK</span>
+              <span class="text-sm">→</span>
+            </a>
+
+            <button onclick="openResumeModal()" class="px-5 py-3 rounded-full border border-slate-700 hover:border-neon/60 bg-panel/80 font-mono text-xs font-medium tracking-[0.14em] text-slate-300 hover:text-white uppercase inline-flex items-center gap-2 transition">
+              <span>DOWNLOAD / VIEW CV</span>
+              <svg class="w-3.5 h-3.5 text-neon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Column: HUD Framed Portrait Card -->
+        <div class="lg:col-span-5 flex justify-center lg:justify-end">
+          <div class="hud-frame w-full max-w-[380px] aspect-[4/4.7] bg-panel border border-gridborder p-3 sm:p-4 flex flex-col justify-between relative group">
+            <!-- Neon Corner Brackets -->
+            <span class="hud-corner hud-tl"></span>
+            <span class="hud-corner hud-tr"></span>
+            <span class="hud-corner hud-bl"></span>
+            <span class="hud-corner hud-br"></span>
+
+            <!-- Inner Backlit Visual Container -->
+            <div class="relative w-full h-full overflow-hidden bg-obsidian border border-gridborder/80 flex items-end justify-center">
+              <!-- Vertical Backlit White/Emerald Glow Slit matching reference -->
+              <div class="absolute inset-x-12 sm:inset-x-16 top-4 bottom-0 portal-backdrop opacity-90 transition-opacity duration-500"></div>
+
+              <!-- Scanline overlay -->
+              <div class="absolute inset-0 scanlines pointer-events-none z-10"></div>
+
+              <!-- Profile Photo (Place 'profile.jpg' next to index.html on GitHub Pages, or use SET PHOTO to preview) -->
+              <img id="portrait-img" src="./profile.jpg" alt="Shivam Bind Portrait" onerror="this.classList.add('hidden'); document.getElementById('portrait-svg').classList.remove('hidden');" onload="this.classList.remove('hidden'); document.getElementById('portrait-svg').classList.add('hidden');" class="hidden relative z-10 w-full h-full object-cover object-top filter contrast-105">
+
+              <!-- Default Stylized Cyber Silhouette SVG (Shown until profile.jpg is placed or SET PHOTO is used) -->
+              <svg id="portrait-svg" class="relative z-10 w-[86%] h-[88%] text-[#070b08] drop-shadow-[0_0_20px_rgba(0,0,0,0.9)]" viewBox="0 0 300 360" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                <!-- Head & Hair Silhouette -->
+                <path d="M150 48c-26 0-45 18-47 44-2 22 6 44 21 56 8 6 17 9 26 9s18-3 26-9c15-12 23-34 21-56-2-26-21-44-47-44z" fill="#090e0b"></path>
+                <!-- Textured Hair Top -->
+                <path d="M104 86c-4-24 14-48 44-50 28-2 52 14 52 42 0 8-2 15-5 20-3-16-14-26-34-27-22-1-42 6-57 15z" fill="#050806"></path>
+                <!-- Cyber Glasses Accent -->
+                <rect x="115" y="88" width="28" height="14" rx="4" fill="#030504" stroke="#00ff66" stroke-width="1.2" stroke-opacity="0.65"></rect>
+                <rect x="155" y="88" width="28" height="14" rx="4" fill="#030504" stroke="#00ff66" stroke-width="1.2" stroke-opacity="0.65"></rect>
+                <line x1="143" y1="94" x2="155" y2="94" stroke="#00ff66" stroke-width="1.2" stroke-opacity="0.65"></line>
+                <!-- Neck -->
+                <path d="M131 150h38v34h-38z" fill="#090e0b"></path>
+                <!-- Shoulders / Crewneck Torso -->
+                <path d="M52 245c8-36 38-58 78-63h40c40 5 70 27 78 63l14 115H38l14-115z" fill="#111914" stroke="#00ff66" stroke-opacity="0.25" stroke-width="1"></path>
+                <!-- Subtle Collar -->
+                <path d="M122 182c8 14 20 20 28 20s20-6 28-20" fill="none" stroke="#00ff66" stroke-opacity="0.35" stroke-width="1.5"></path>
+              </svg>
+
+              <!-- Interactive Photo Upload Trigger -->
+              <label for="photo-upload" class="absolute top-3 right-3 z-20 cursor-pointer px-2.5 py-1 rounded bg-obsidian/85 border border-neon/40 hover:border-neon text-[10px] font-mono text-neon tracking-wider opacity-80 hover:opacity-100 transition flex items-center gap-1" title="Preview your own photo inside this HUD frame">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                <span>SET PHOTO</span>
+              </label>
+              <input id="photo-upload" type="file" accept="image/*" class="hidden" onchange="previewPortrait(event)">
+
+              <!-- Bottom HUD Metadata Bar inside Frame -->
+              <div class="absolute bottom-3 inset-x-3 z-20 flex items-center justify-between font-mono text-[10px] tracking-[0.18em] px-2.5 py-1.5 rounded bg-obsidian/85 backdrop-blur-sm border border-gridborder">
+                <span class="text-slate-300">SB • 2026</span>
+                <span class="text-neon flex items-center gap-1.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-neon animate-pulse"></span>
+                  // ANALYZING • THANE, IN
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Center Scroll Indicator -->
+      <div class="flex flex-col items-center justify-center pt-8">
+        <a href="#about" class="group flex flex-col items-center gap-1.5 font-mono text-[10px] tracking-[0.25em] text-slate-500 hover:text-neon transition-colors">
+          <span>SCROLL</span>
+          <span class="text-neon group-hover:translate-y-1 transition-transform">↓</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 2. ABOUT & CURRENT TRAINING SECTION -->
+    <section id="about" class="py-16 border-b border-gridborder">
+      <div class="flex items-center gap-3 mb-8">
+        <span class="font-mono text-xs text-neon tracking-widest">01 //</span>
+        <h2 class="font-display font-bold text-2xl sm:text-3xl text-white tracking-tight uppercase">About &amp; Active Training</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Career Focus Card -->
+        <div class="lg:col-span-7 hud-card rounded-xl p-6 sm:p-7 flex flex-col justify-between">
+          <div>
+            <div class="font-mono text-xs text-neon tracking-wider uppercase mb-3">// OPERATIONAL OBJECTIVE</div>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-4">
+              B.Sc. Information Technology graduate (<span class="text-white font-semibold">CGPA 8.42/10</span>) with academic and hands-on exposure to computer networking, Linux administration, and SQL database operations.
+            </p>
+            <p class="text-slate-400 text-sm leading-relaxed mb-6">
+              Completed a live server environment internship as <span class="text-slate-200">Trainee - Junior Server Incharge</span> at Aptech Ltd., and currently expanding technical depth through CCNA-level routing &amp; switching, Linux hardening, and SOC/SIEM security operations. Seeking an entry-level <span class="text-neon">IT Support, Network Support, or NOC</span> role offering practical infrastructure experience.
+            </p>
+          </div>
+
+          <div class="pt-4 border-t border-gridborder flex flex-wrap items-center justify-between gap-4 font-mono text-xs">
+            <div>
+              <span class="text-slate-500">LOCATION:</span>
+              <span class="text-slate-200 ml-1">Thane, Maharashtra, India</span>
+            </div>
+            <div>
+              <span class="text-slate-500">LANGUAGES:</span>
+              <span class="text-neon ml-1">Hindi (Native) • English (Working)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ongoing Training Modules Card -->
+        <div class="lg:col-span-5 hud-card rounded-xl p-6 sm:p-7">
+          <div class="flex items-center justify-between mb-4">
+            <span class="font-mono text-xs text-neon tracking-wider uppercase">// CURRENT TRAINING (ONGOING)</span>
+            <span class="px-2 py-0.5 rounded bg-neon/10 border border-neon/30 font-mono text-[10px] text-neon">ACTIVE</span>
+          </div>
+          <p class="text-xs text-slate-400 mb-4">Continuous upskilling tracks across enterprise networking and defensive/offensive security:</p>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-2.5 py-1.5 rounded bg-obsidian border border-neon/30 font-mono text-xs text-slate-200">CCNA / Networking</span>
+            <span class="px-2.5 py-1.5 rounded bg-obsidian border border-neon/30 font-mono text-xs text-slate-200">Linux Administration</span>
+            <span class="px-2.5 py-1.5 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-300">Ethical Hacking Fundamentals</span>
+            <span class="px-2.5 py-1.5 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-300">CEH-Related Topics</span>
+            <span class="px-2.5 py-1.5 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-300">Web App Penetration Testing</span>
+            <span class="px-2.5 py-1.5 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-300">API Security</span>
+            <span class="px-2.5 py-1.5 rounded bg-obsidian border border-neon/30 font-mono text-xs text-neon">SOC / Security Operations</span>
+            <span class="px-2.5 py-1.5 rounded bg-obsidian border border-neon/30 font-mono text-xs text-neon">SIEM</span>
+            <span class="px-2.5 py-1.5 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-300">Cybersecurity Fundamentals</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. EDUCATION TIMELINE SECTION -->
+    <section id="education" class="py-16 border-b border-gridborder">
+      <div class="flex items-center gap-3 mb-8">
+        <span class="font-mono text-xs text-neon tracking-widest">02 //</span>
+        <h2 class="font-display font-bold text-2xl sm:text-3xl text-white tracking-tight uppercase">Education</h2>
+      </div>
+
+      <div class="relative border-l border-neon/30 ml-3 sm:ml-4 space-y-6 pl-6 sm:pl-8">
+        <!-- Degree -->
+        <div class="hud-card rounded-xl p-5 sm:p-6 relative">
+          <span class="absolute -left-[31px] sm:-left-[39px] top-6 w-3 h-3 rounded-full bg-neon shadow-[0_0_12px_#00ff66]"></span>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-1">
+            <h3 class="text-lg font-bold text-white">Bachelor of Science in Information Technology (B.Sc. IT)</h3>
+            <span class="font-mono text-xs text-neon bg-neon/10 border border-neon/30 px-2.5 py-1 rounded self-start">2023 – 2026</span>
+          </div>
+          <p class="text-sm text-slate-400 mb-3">Anand Vishwa Gurukul College, University of Mumbai</p>
+          <div class="inline-flex items-center gap-2 font-mono text-xs text-slate-200 bg-obsidian px-3 py-1 rounded border border-gridborder">
+            <span class="text-neon">SCORE:</span> CGPA 8.42 / 10
+          </div>
+        </div>
+
+        <!-- HSC -->
+        <div class="hud-card rounded-xl p-5 sm:p-6 relative">
+          <span class="absolute -left-[31px] sm:-left-[39px] top-6 w-3 h-3 rounded-full bg-panel border-2 border-neon"></span>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-1">
+            <h3 class="text-base sm:text-lg font-bold text-white">Higher Secondary Certificate (HSC) — Science</h3>
+            <span class="font-mono text-xs text-slate-300 bg-obsidian border border-gridborder px-2.5 py-1 rounded self-start">2023</span>
+          </div>
+          <p class="text-sm text-slate-400 mb-3">Maharashtra State Board, Mumbai Divisional Board</p>
+          <div class="inline-flex items-center gap-2 font-mono text-xs text-slate-300 bg-obsidian px-3 py-1 rounded border border-gridborder">
+            <span class="text-neon">PERCENTAGE:</span> 56.83% (341 / 600)
+          </div>
+        </div>
+
+        <!-- SSC -->
+        <div class="hud-card rounded-xl p-5 sm:p-6 relative">
+          <span class="absolute -left-[31px] sm:-left-[39px] top-6 w-3 h-3 rounded-full bg-panel border-2 border-neon"></span>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-1">
+            <h3 class="text-base sm:text-lg font-bold text-white">Secondary School Certificate (SSC)</h3>
+            <span class="font-mono text-xs text-slate-300 bg-obsidian border border-gridborder px-2.5 py-1 rounded self-start">2021</span>
+          </div>
+          <p class="text-sm text-slate-400 mb-3">Maharashtra State Board, Mumbai Divisional Board</p>
+          <div class="inline-flex items-center gap-2 font-mono text-xs text-slate-300 bg-obsidian px-3 py-1 rounded border border-gridborder">
+            <span class="text-neon">PERCENTAGE:</span> 78.80% (394 / 500)
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. TECHNICAL SKILLS MATRIX -->
+    <section id="skills" class="py-16 border-b border-gridborder">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+        <div class="flex items-center gap-3">
+          <span class="font-mono text-xs text-neon tracking-widest">03 //</span>
+          <h2 class="font-display font-bold text-2xl sm:text-3xl text-white tracking-tight uppercase">Technical Skills</h2>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="flex flex-wrap gap-1.5" id="skill-filter-bar">
+          <button onclick="filterSkills('all', this)" class="skill-tab active px-3 py-1.5 rounded font-mono text-[11px] tracking-wider bg-neon text-obsidian font-bold transition">ALL</button>
+          <button onclick="filterSkills('networking', this)" class="skill-tab px-3 py-1.5 rounded font-mono text-[11px] tracking-wider bg-panel border border-gridborder text-slate-300 hover:border-neon/50 transition">NETWORKING</button>
+          <button onclick="filterSkills('linux', this)" class="skill-tab px-3 py-1.5 rounded font-mono text-[11px] tracking-wider bg-panel border border-gridborder text-slate-300 hover:border-neon/50 transition">LINUX &amp; OS</button>
+          <button onclick="filterSkills('programming', this)" class="skill-tab px-3 py-1.5 rounded font-mono text-[11px] tracking-wider bg-panel border border-gridborder text-slate-300 hover:border-neon/50 transition">PROGRAMMING &amp; WEB</button>
+          <button onclick="filterSkills('tools', this)" class="skill-tab px-3 py-1.5 rounded font-mono text-[11px] tracking-wider bg-panel border border-gridborder text-slate-300 hover:border-neon/50 transition">TOOLS</button>
+          <button onclick="filterSkills('support', this)" class="skill-tab px-3 py-1.5 rounded font-mono text-[11px] tracking-wider bg-panel border border-gridborder text-slate-300 hover:border-neon/50 transition">IT / SUPPORT</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="skills-container">
+        <!-- Networking -->
+        <div class="hud-card rounded-xl p-6 md:col-span-2 lg:col-span-2" data-cat="networking">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-mono text-sm font-bold text-neon tracking-wider uppercase">// NETWORKING &amp; ROUTING</h3>
+            <span class="font-mono text-[11px] text-slate-400">CCNA TRACK</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">IPv4</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">Subnetting</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">CIDR</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">VLSM</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">Routing &amp; Switching</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">VLAN</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">Inter-VLAN Routing</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">OSPF</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">RIP</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">ACL</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">NAT</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">TCP/IP</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">OSI Model</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-neon/30 font-mono text-xs text-neon">Cisco Packet Tracer</span>
+          </div>
+        </div>
+
+        <!-- Linux -->
+        <div class="hud-card rounded-xl p-6" data-cat="linux">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-mono text-sm font-bold text-neon tracking-wider uppercase">// LINUX</h3>
+            <span class="font-mono text-[11px] text-slate-400">93.33% CERT</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">Linux Commands</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">File Permissions</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">Users &amp; Groups</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">Bash</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">Basic Linux Administration</span>
+          </div>
+        </div>
+
+        <!-- Programming / Web -->
+        <div class="hud-card rounded-xl p-6" data-cat="programming">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-mono text-sm font-bold text-neon tracking-wider uppercase">// PROGRAMMING &amp; WEB</h3>
+            <span class="font-mono text-[11px] text-slate-400">DEV / DB</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">Python</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">SQL</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">HTML</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">CSS</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">JavaScript</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">Node.js</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">Express.js</span>
+          </div>
+        </div>
+
+        <!-- Tools -->
+        <div class="hud-card rounded-xl p-6" data-cat="tools">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-mono text-sm font-bold text-neon tracking-wider uppercase">// TOOLS &amp; PLATFORMS</h3>
+            <span class="font-mono text-[11px] text-slate-400">LABS</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">Git</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">GitHub</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">MySQL</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">VMware</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">VirtualBox</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">Cisco Packet Tracer</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">Kali Linux</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">VS Code</span>
+          </div>
+        </div>
+
+        <!-- IT Support -->
+        <div class="hud-card rounded-xl p-6" data-cat="support">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-mono text-sm font-bold text-neon tracking-wider uppercase">// IT / SUPPORT</h3>
+            <span class="font-mono text-[11px] text-slate-400">GRADE A</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">Technical Support</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">Troubleshooting</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">Server Management</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">Service Desk</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-200">Basic Database Management</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. INTERNSHIP EXPERIENCE SECTION -->
+    <section id="experience" class="py-16 border-b border-gridborder">
+      <div class="flex items-center gap-3 mb-8">
+        <span class="font-mono text-xs text-neon tracking-widest">04 //</span>
+        <h2 class="font-display font-bold text-2xl sm:text-3xl text-white tracking-tight uppercase">Internship Experience</h2>
+      </div>
+
+      <div class="hud-card rounded-xl p-6 sm:p-8 border-l-4 border-l-neon">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-xl font-bold text-white">Trainee — Junior Server Incharge</h3>
+            <div class="font-mono text-sm text-neon mt-0.5">Aptech Ltd. • <span class="text-slate-400">Mumbai, Maharashtra</span></div>
+          </div>
+          <span class="font-mono text-xs text-neon bg-neon/10 border border-neon/30 px-3 py-1.5 rounded self-start">
+            01 Mar 2026 – 15 Mar 2026
+          </span>
+        </div>
+
+        <ul class="space-y-2.5 text-sm text-slate-300">
+          <li class="flex items-start gap-3">
+            <span class="font-mono text-neon font-bold mt-0.5">&gt;</span>
+            <span>Assisted with day-to-day server management and basic technical troubleshooting tasks across lab systems.</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="font-mono text-neon font-bold mt-0.5">&gt;</span>
+            <span>Gained hands-on exposure to networking activities and connectivity diagnostics within a live server environment.</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="font-mono text-neon font-bold mt-0.5">&gt;</span>
+            <span>Worked with SQL databases as part of routine operational support and maintenance tasks.</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 6. PROJECTS & HANDS-ON PARTICIPATION SECTION -->
+    <section id="projects" class="py-16 border-b border-gridborder">
+      <div class="flex items-center gap-3 mb-8">
+        <span class="font-mono text-xs text-neon tracking-widest">05 //</span>
+        <h2 class="font-display font-bold text-2xl sm:text-3xl text-white tracking-tight uppercase">Projects &amp; Hands-On Learning</h2>
+      </div>
+
+      <div class="space-y-6">
+        <!-- Project 1: ConstruxFlow -->
+        <article class="hud-card rounded-xl p-6 sm:p-7">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="font-mono text-xs text-neon tracking-wider uppercase">PROJECT 01 // FULL-STACK WEB APPLICATION</span>
+            <span class="font-mono text-xs text-slate-300 bg-obsidian border border-gridborder px-2.5 py-1 rounded">Team Project (2 Members)</span>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-2">ConstruxFlow — Contractor, Worker &amp; Material Management System</h3>
+          <p class="text-sm text-slate-400 mb-4">Web-based system built for managing contractors, workers, materials, and related project activities.</p>
+
+          <ul class="space-y-2 text-sm text-slate-300 mb-5">
+            <li class="flex items-start gap-2.5">
+              <span class="font-mono text-neon font-bold">›</span>
+              <span>Proposed the initial project concept and contributed to planning the application's features and operational workflow.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="font-mono text-neon font-bold">›</span>
+              <span>Collaborated with a teammate on frontend/design discussions and development using HTML, CSS, JavaScript, Node.js, and Express.js.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="font-mono text-neon font-bold">›</span>
+              <span>Handled project documentation, participated in testing, and assisted in live deployment activities including application-database connectivity.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="font-mono text-neon font-bold">›</span>
+              <span>Used Git and GitHub for version control and team collaboration.</span>
+            </li>
+          </ul>
+
+          <div class="flex flex-wrap gap-2">
+            <span class="px-2.5 py-1 rounded bg-neon/10 border border-neon/25 font-mono text-xs text-neon">HTML / CSS / JS</span>
+            <span class="px-2.5 py-1 rounded bg-neon/10 border border-neon/25 font-mono text-xs text-neon">Node.js &amp; Express.js</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-300">Database Deployment</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-300">Git &amp; GitHub</span>
+          </div>
+        </article>
+
+        <!-- Participation Entry: TryHackMe Advent of Cyber 2026 -->
+        <article class="hud-card rounded-xl p-6 sm:p-7">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="font-mono text-xs text-neon tracking-wider uppercase">CHALLENGE PARTICIPATION // CYBERSECURITY LABS</span>
+            <a href="https://tryhackme.com/p/krishn.1" target="_blank" rel="noopener noreferrer" class="font-mono text-xs text-neon bg-neon/10 border border-neon/30 px-2.5 py-1 rounded hover:bg-neon/20 transition">
+              Handle: krishn.1 ↗
+            </a>
+          </div>
+          <h3 class="text-lg sm:text-xl font-bold text-white mb-2">TryHackMe — Advent of Cyber 2026 (Participant)</h3>
+          <p class="text-sm text-slate-300 leading-relaxed mb-4">
+            Actively participated in TryHackMe's Advent of Cyber 2026 event (<span class="font-mono text-neon">krishn.1</span>), practicing guided daily hands-on labs across Linux fundamentals, OSINT reconnaissance, web enumeration, SQL injection, IDOR, race conditions, and AI prompt injection.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-300">Linux Fundamentals</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-300">OSINT</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-300">Web Enumeration</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-300">SQLi &amp; IDOR</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-300">Race Conditions</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-gridborder font-mono text-xs text-slate-300">Prompt Injection</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 7. CERTIFICATIONS & CREDENTIALS SECTION -->
+    <section id="certifications" class="py-16 border-b border-gridborder">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-8">
+        <div class="flex items-center gap-3">
+          <span class="font-mono text-xs text-neon tracking-widest">06 //</span>
+          <h2 class="font-display font-bold text-2xl sm:text-3xl text-white tracking-tight uppercase">Certifications &amp; Credentials</h2>
+        </div>
+        <span class="font-mono text-[11px] text-slate-400">Click <span class="text-neon">VIEW CERT</span> to preview or attach your certificate file</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Cert 1 -->
+        <div class="hud-card rounded-xl p-5 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between gap-2 font-mono text-[11px] text-slate-400 mb-1">
+              <span>ASD ACADEMY</span>
+              <span class="text-neon">OCT 2026</span>
+            </div>
+            <h3 class="font-bold text-white text-base">Ethical Hacking</h3>
+          </div>
+          <div class="pt-3 border-t border-gridborder flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+            <div>
+              <span class="text-neon font-semibold">Score: 78.71%</span>
+              <span class="text-slate-400 ml-2">ID: CERT-2026-001611</span>
+            </div>
+            <button onclick="openCertModal('cert-eh', 'Ethical Hacking — ASD Academy', 'Score: 78.71% | Credential ID: CERT-2026-001611 | October 2026')" class="px-2.5 py-1 rounded border border-neon/40 bg-neon/10 hover:bg-neon/20 text-[10px] text-neon tracking-wider transition">
+              VIEW CERT
+            </button>
+          </div>
+        </div>
+
+        <!-- Cert 2 -->
+        <div class="hud-card rounded-xl p-5 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between gap-2 font-mono text-[11px] text-slate-400 mb-1">
+              <span>ASD ACADEMY</span>
+              <span class="text-neon">AUG 2026</span>
+            </div>
+            <h3 class="font-bold text-white text-base">Networking</h3>
+          </div>
+          <div class="pt-3 border-t border-gridborder flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+            <div>
+              <span class="text-neon font-semibold">Score: 93.08%</span>
+              <span class="text-slate-400 ml-2">ID: CERT-2026-000971</span>
+            </div>
+            <button onclick="openCertModal('cert-net', 'Networking — ASD Academy', 'Score: 93.08% | Credential ID: CERT-2026-000971 | August 2026')" class="px-2.5 py-1 rounded border border-neon/40 bg-neon/10 hover:bg-neon/20 text-[10px] text-neon tracking-wider transition">
+              VIEW CERT
+            </button>
+          </div>
+        </div>
+
+        <!-- Cert 3 -->
+        <div class="hud-card rounded-xl p-5 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between gap-2 font-mono text-[11px] text-slate-400 mb-1">
+              <span>ASD ACADEMY</span>
+              <span class="text-neon">JUL 2026</span>
+            </div>
+            <h3 class="font-bold text-white text-base">Linux Administration</h3>
+          </div>
+          <div class="pt-3 border-t border-gridborder flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+            <div>
+              <span class="text-neon font-semibold">Score: 93.33%</span>
+              <span class="text-slate-400 ml-2">ID: CERT-2026-000315</span>
+            </div>
+            <button onclick="openCertModal('cert-linux', 'Linux Administration — ASD Academy', 'Score: 93.33% | Credential ID: CERT-2026-000315 | July 2026')" class="px-2.5 py-1 rounded border border-neon/40 bg-neon/10 hover:bg-neon/20 text-[10px] text-neon tracking-wider transition">
+              VIEW CERT
+            </button>
+          </div>
+        </div>
+
+        <!-- Cert 4 -->
+        <div class="hud-card rounded-xl p-5 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between gap-2 font-mono text-[11px] text-slate-400 mb-1">
+              <span>EDUBRIDGE LEARNING</span>
+              <span class="text-neon">APR 2026</span>
+            </div>
+            <h3 class="font-bold text-white text-base">Certification Program in Service Desk Operations</h3>
+          </div>
+          <div class="pt-3 border-t border-gridborder flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+            <span class="text-neon font-semibold">Score: 81% (Grade: A)</span>
+            <button onclick="openCertModal('cert-sd', 'Certification Program in Service Desk Operations — EduBridge Learning', 'Score: 81% | Grade: A | April 2026')" class="px-2.5 py-1 rounded border border-neon/40 bg-neon/10 hover:bg-neon/20 text-[10px] text-neon tracking-wider transition">
+              VIEW CERT
+            </button>
+          </div>
+        </div>
+
+        <!-- Cert 5 -->
+        <div class="hud-card rounded-xl p-5 md:col-span-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="font-mono text-[11px] text-slate-400 mb-0.5">APTECH LTD. • MAR 2026</div>
+            <h3 class="font-bold text-white text-base">Internship Certificate — Trainee, Junior Server Incharge</h3>
+          </div>
+          <div class="flex items-center gap-2 self-start sm:self-center">
+            <span class="font-mono text-xs text-neon bg-neon/10 border border-neon/30 px-3 py-1 rounded">COMPLETED</span>
+            <button onclick="openCertModal('cert-intern', 'Internship Certificate — Aptech Ltd.', 'Trainee - Junior Server Incharge | Mumbai | March 2026')" class="px-3 py-1 rounded border border-neon/40 bg-neon/10 hover:bg-neon/20 font-mono text-xs text-neon tracking-wider transition">
+              VIEW CERT
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. CONTACT & INTERACTIVE TERMINAL MESSAGE SECTION -->
+    <section id="contact" class="py-16">
+      <div class="flex items-center gap-3 mb-8">
+        <span class="font-mono text-xs text-neon tracking-widest">07 //</span>
+        <h2 class="font-display font-bold text-2xl sm:text-3xl text-white tracking-tight uppercase">Contact &amp; Comms</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Direct Contact Cards -->
+        <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Email -->
+          <div class="hud-card rounded-xl p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div class="font-mono text-[10px] text-neon tracking-wider uppercase mb-1">// EMAIL</div>
+              <a href="mailto:shivambind9092@gmail.com" class="text-sm font-medium text-white hover:text-neon break-all" target="_blank" rel="noopener noreferrer">
+                shivambind9092@gmail.com
+              </a>
+            </div>
+            <button onclick="copyText('shivambind9092@gmail.com', 'EMAIL COPIED TO CLIPBOARD')" class="w-full py-1.5 rounded bg-obsidian hover:bg-neon/10 border border-gridborder hover:border-neon/50 font-mono text-[11px] text-slate-300 hover:text-neon transition">
+              COPY EMAIL
+            </button>
+          </div>
+
+          <!-- Phone -->
+          <div class="hud-card rounded-xl p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div class="font-mono text-[10px] text-neon tracking-wider uppercase mb-1">// PHONE</div>
+              <a href="tel:+918451890845" class="text-sm font-medium text-white hover:text-neon font-mono" target="_blank" rel="noopener noreferrer">
+                +91 8451890845
+              </a>
+            </div>
+            <button onclick="copyText('8451890845', 'PHONE NUMBER COPIED')" class="w-full py-1.5 rounded bg-obsidian hover:bg-neon/10 border border-gridborder hover:border-neon/50 font-mono text-[11px] text-slate-300 hover:text-neon transition">
+              COPY PHONE
+            </button>
+          </div>
+
+          <!-- Location -->
+          <div class="hud-card rounded-xl p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div class="font-mono text-[10px] text-neon tracking-wider uppercase mb-1">// LINKEDIN</div>
+              <a href="https://www.linkedin.com/in/shivam-bind-it/" target="_blank" rel="noopener noreferrer" class="text-sm font-medium text-neon hover:underline font-mono">
+                in/shivam-bind-it ↗
+              </a>
+            </div>
+            <button onclick="copyText('https://www.linkedin.com/in/shivam-bind-it/', 'LINKEDIN URL COPIED')" class="w-full py-1.5 rounded bg-obsidian hover:bg-neon/10 border border-gridborder hover:border-neon/50 font-mono text-[11px] text-slate-300 hover:text-neon transition">
+              COPY LINKEDIN URL
+            </button>
+          </div>
+
+          <!-- TryHackMe -->
+          <div class="hud-card rounded-xl p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div class="font-mono text-[10px] text-neon tracking-wider uppercase mb-1">// TRYHACKME</div>
+              <a href="https://tryhackme.com/p/krishn.1" target="_blank" rel="noopener noreferrer" class="text-sm font-medium text-neon hover:underline font-mono">
+                krishn.1 ↗
+              </a>
+            </div>
+            <button onclick="copyText('https://tryhackme.com/p/krishn.1', 'TRYHACKME LINK COPIED')" class="w-full py-1.5 rounded bg-obsidian hover:bg-neon/10 border border-gridborder hover:border-neon/50 font-mono text-[11px] text-slate-300 hover:text-neon transition">
+              COPY HANDLE URL
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Terminal Message Form -->
+        <div class="lg:col-span-6 hud-card rounded-xl p-6">
+          <div class="font-mono text-xs text-neon tracking-wider uppercase mb-4">// SEND DIRECT TRANSMISSION</div>
+          <form onsubmit="handleContactSubmit(event)" class="space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="sender-name" type="text" required="" placeholder="Your Name / Recruiter" class="w-full px-3.5 py-2.5 rounded-lg bg-obsidian border border-gridborder focus:border-neon focus:outline-none text-sm text-white placeholder-slate-500 font-mono">
+              <input id="sender-email" type="email" required="" placeholder="Your Email Address" class="w-full px-3.5 py-2.5 rounded-lg bg-obsidian border border-gridborder focus:border-neon focus:outline-none text-sm text-white placeholder-slate-500 font-mono">
+            </div>
+            <textarea id="sender-msg" rows="3" required="" placeholder="Role details (IT Support, Network Operations, NOC, Internship)..." class="w-full px-3.5 py-2.5 rounded-lg bg-obsidian border border-gridborder focus:border-neon focus:outline-none text-sm text-white placeholder-slate-500 font-mono"></textarea>
+            <button type="submit" class="w-full py-2.5 rounded-lg bg-neon hover:bg-emerald-400 text-obsidian font-mono font-bold text-xs tracking-[0.16em] uppercase transition">
+              DISPATCH MESSAGE →
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Terminal Footer -->
+  <footer class="border-t border-gridborder bg-panel/60 py-8 mt-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-8 md:pl-16 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs text-slate-400">
+      <div>© 2026 SHIVAM BIND // ALL RIGHTS RESERVED</div>
+      <div class="flex items-center gap-4">
+        <button onclick="openResumeModal()" class="text-neon hover:underline">VIEW CV</button>
+        <span>•</span>
+        <button onclick="copyFullHTML()" class="text-slate-300 hover:text-neon">COPY CODE</button>
+        <span>•</span>
+        <a href="#home" class="hover:text-white">TOP ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Printable / Viewable CV Modal -->
+  <div id="resume-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-panel border border-neon/40 rounded-xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-[0_0_40px_rgba(0,255,102,0.15)]">
+      <div class="p-4 sm:p-5 border-b border-gridborder flex items-center justify-between">
+        <div class="font-mono text-xs sm:text-sm text-neon font-bold tracking-wider">
+          SHIVAM BIND // CURRICULUM VITAE
+        </div>
+        <button onclick="closeResumeModal()" class="p-1.5 rounded text-slate-400 hover:text-white hover:bg-obsidian" aria-label="Close CV Modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <div id="cv-printable-area" class="p-5 sm:p-6 overflow-y-auto space-y-5 text-sm text-slate-300">
+        <div class="border-b border-gridborder pb-4">
+          <h3 class="text-xl font-bold text-white">SHIVAM BIND</h3>
+          <p class="font-mono text-xs text-neon mt-1">Thane, Maharashtra, India | +91 8451890845 | shivambind9092@gmail.com | linkedin.com/in/shivam-bind-it</p>
+        </div>
+
+        <div>
+          <h4 class="font-mono text-xs text-neon uppercase tracking-wider mb-1.5">// Professional Summary</h4>
+          <p class="text-xs sm:text-sm leading-relaxed text-slate-300">
+            B.Sc. Information Technology graduate (CGPA 8.42/10) with academic and hands-on exposure to computer networking, Linux, and database concepts. Completed an internship involving server management, troubleshooting, and SQL databases, and currently building further skills through CCNA-level networking and Linux training alongside foundational cybersecurity learning. Looking for an entry-level IT Support, Network Support, or NOC role.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="font-mono text-xs text-neon uppercase tracking-wider mb-1.5">// Internship Experience</h4>
+          <p class="font-semibold text-white">Trainee — Junior Server Incharge, Aptech Ltd. (01 Mar 2026 – 15 Mar 2026 | Mumbai)</p>
+          <ul class="list-disc list-inside text-xs sm:text-sm text-slate-300 mt-1 space-y-1">
+            <li>Assisted with day-to-day server management and basic technical troubleshooting tasks.</li>
+            <li>Gained hands-on exposure to networking activities within a live server environment.</li>
+            <li>Worked with SQL databases as part of routine support and maintenance tasks.</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-mono text-xs text-neon uppercase tracking-wider mb-1.5">// Education</h4>
+          <ul class="space-y-1 text-xs sm:text-sm">
+            <li><span class="text-white font-semibold">B.Sc. in Information Technology</span> — University of Mumbai (2023–2026) | CGPA: 8.42/10</li>
+            <li><span class="text-white font-semibold">HSC (Science)</span> — Maharashtra State Board (2023) | 56.83%</li>
+            <li><span class="text-white font-semibold">SSC</span> — Maharashtra State Board (2021) | 78.80%</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-mono text-xs text-neon uppercase tracking-wider mb-1.5">// Certifications</h4>
+          <ul class="space-y-1 text-xs sm:text-sm">
+            <li>Ethical Hacking — ASD Academy (Score: 78.71% | ID: CERT-2026-001611)</li>
+            <li>Networking — ASD Academy (Score: 93.08% | ID: CERT-2026-000971)</li>
+            <li>Linux — ASD Academy (Score: 93.33% | ID: CERT-2026-000315)</li>
+            <li>Certification Program in Service Desk Operations — EduBridge Learning (Score: 81% | Grade: A)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-gridborder bg-obsidian/70 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap gap-2">
+          <button onclick="copyCVText()" class="px-4 py-2 rounded border border-neon/50 bg-neon/10 hover:bg-neon/20 font-mono text-xs text-neon transition">
+            COPY CV TEXT
+          </button>
+          <button onclick="window.print()" class="px-4 py-2 rounded border border-gridborder bg-panel hover:border-neon/50 font-mono text-xs text-slate-200 transition">
+            PRINT / SAVE PDF
+          </button>
+        </div>
+        <button onclick="closeResumeModal()" class="px-4 py-2 rounded border border-gridborder text-xs font-mono text-slate-300 hover:text-white">
+          CLOSE
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Certificate Verification & Preview Modal -->
+  <div id="cert-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-panel border border-neon/40 rounded-xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-[0_0_40px_rgba(0,255,102,0.15)]">
+      <div class="p-4 sm:p-5 border-b border-gridborder flex items-center justify-between">
+        <div id="cert-modal-title" class="font-mono text-xs sm:text-sm text-neon font-bold tracking-wider">
+          CREDENTIAL VERIFICATION
+        </div>
+        <button onclick="closeCertModal()" class="p-1.5 rounded text-slate-400 hover:text-white hover:bg-obsidian">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-4">
+        <div id="cert-modal-meta" class="font-mono text-xs text-slate-300 bg-obsidian border border-gridborder rounded-lg p-3"></div>
+
+        <!-- Preview Area for Attached Certificate Image/PDF -->
+        <div id="cert-preview-box" class="min-h-[220px] rounded-lg border border-dashed border-neon/35 bg-obsidian/80 flex flex-col items-center justify-center p-4 text-center">
+          <p id="cert-placeholder-text" class="font-mono text-xs text-slate-400 mb-3">
+            No certificate image attached in browser yet. Upload a PNG/JPG certificate to preview it here.
+          </p>
+          <img id="cert-preview-img" src="" alt="Certificate Preview" class="hidden max-h-[360px] w-auto rounded border border-gridborder">
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-gridborder bg-obsidian/70 flex flex-wrap items-center justify-between gap-2.5">
+        <label for="cert-file-input" class="cursor-pointer px-4 py-2 rounded border border-neon/50 bg-neon/10 hover:bg-neon/20 font-mono text-xs text-neon transition">
+          ATTACH CERTIFICATE IMAGE (JPG / PNG)
+        </label>
+        <input id="cert-file-input" type="file" accept="image/*" class="hidden" onchange="handleCertUpload(event)">
+        <button onclick="closeCertModal()" class="px-4 py-2 rounded border border-gridborder text-xs font-mono text-slate-300 hover:text-white">
+          CLOSE
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Scripts -->
+  <script>
+    // 1. Cyber Character-Scramble Decode Animation on Hero Display Text
+    const cipherChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*";
+
+    function runScramble(element) {
+      const targetText = element.getAttribute("data-value");
+      let iteration = 0;
+      clearInterval(element.scrambleInterval);
+
+      element.scrambleInterval = setInterval(() => {
+        element.innerText = targetText
+          .split("")
+          .map((letter, index) => {
+            if (letter === " " || letter === "&" || letter === ".") return letter;
+            if (index < iteration) {
+              return targetText[index];
+            }
+            return cipherChars[Math.floor(Math.random() * cipherChars.length)];
+          })
+          .join("");
+
+        if (iteration >= targetText.length) {
+          clearInterval(element.scrambleInterval);
+        }
+        iteration += 1 / 2.5;
+      }, 28);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const scrambleElements = document.querySelectorAll(".scramble-text");
+      scrambleElements.forEach((el, idx) => {
+        setTimeout(() => runScramble(el), idx * 180);
+        el.addEventListener("mouseenter", () => runScramble(el));
+      });
+    });
+
+    // 2. Toast Notification Helper
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      const msgEl = document.getElementById("toast-msg");
+      msgEl.textContent = message;
+      toast.classList.remove("translate-y-24", "opacity-0");
+      toast.classList.add("translate-y-0", "opacity-100");
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add("translate-y-24", "opacity-0");
+        toast.classList.remove("translate-y-0", "opacity-100");
+      }, 2800);
+    }
+
+    // 3. Clipboard Copy Helper (Safe in iframe/sandbox)
+    function copyText(text, label) {
+      const tempInput = document.createElement("textarea");
+      tempInput.value = text;
+      tempInput.style.position = "fixed";
+      tempInput.style.opacity = "0";
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand("copy");
+        showToast(label || "COPIED TO CLIPBOARD");
+      } catch (e) {
+        showToast("COPY FAILED — PLEASE COPY MANUALLY");
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    // 4. Copy Full Single-File HTML for GitHub Pages Deployment
+    function copyFullHTML() {
+      const fullSource = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      copyText(fullSource, "FULL INDEX.HTML COPIED FOR GITHUB PAGES!");
+    }
+
+    // 5. Skill Matrix Category Filter
+    function filterSkills(category, btn) {
+      document.querySelectorAll(".skill-tab").forEach(tab => {
+        tab.classList.remove("bg-neon", "text-obsidian", "font-bold");
+        tab.classList.add("bg-panel", "border", "border-gridborder", "text-slate-300");
+      });
+      btn.classList.remove("bg-panel", "border", "border-gridborder", "text-slate-300");
+      btn.classList.add("bg-neon", "text-obsidian", "font-bold");
+
+      const cards = document.querySelectorAll("#skills-container > div");
+      cards.forEach(card => {
+        if (category === "all" || card.getAttribute("data-cat") === category) {
+          card.style.display = "block";
+        } else {
+          card.style.display = "none";
+        }
+      });
+    }
+
+    // 6. Portrait Photo Live Browser Preview
+    function previewPortrait(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = document.getElementById("portrait-img");
+        const svg = document.getElementById("portrait-svg");
+        img.src = e.target.result;
+        img.classList.remove("hidden");
+        svg.classList.add("hidden");
+        showToast("PORTRAIT PREVIEW UPDATED");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // 7. Mobile Menu Toggle
+    function toggleMobileMenu() {
+      const menu = document.getElementById("mobile-menu");
+      menu.classList.toggle("hidden");
+    }
+
+    // 8. Resume Modal Controls
+    function openResumeModal() {
+      const modal = document.getElementById("resume-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeResumeModal() {
+      const modal = document.getElementById("resume-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function copyCVText() {
+      const area = document.getElementById("cv-printable-area");
+      if (!area) return;
+      copyText(area.innerText, "CV TEXT COPIED TO CLIPBOARD");
+    }
+
+    const resumeModalEl = document.getElementById("resume-modal");
+    if (resumeModalEl) {
+      resumeModalEl.addEventListener("click", (e) => {
+        if (e.target.id === "resume-modal") closeResumeModal();
+      });
+    }
+
+    // 8b. Certificate Preview & In-Browser Attachment Storage
+    const storedCerts = {};
+    let activeCertKey = "";
+
+    function openCertModal(certKey, title, meta) {
+      activeCertKey = certKey;
+      document.getElementById("cert-modal-title").textContent = title.toUpperCase();
+      document.getElementById("cert-modal-meta").textContent = meta;
+
+      const img = document.getElementById("cert-preview-img");
+      const placeholder = document.getElementById("cert-placeholder-text");
+
+      if (storedCerts[certKey]) {
+        img.src = storedCerts[certKey];
+        img.classList.remove("hidden");
+        placeholder.classList.add("hidden");
+      } else {
+        img.src = "";
+        img.classList.add("hidden");
+        placeholder.classList.remove("hidden");
+      }
+
+      const modal = document.getElementById("cert-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeCertModal() {
+      const modal = document.getElementById("cert-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function handleCertUpload(event) {
+      const file = event.target.files[0];
+      if (!file || !activeCertKey) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        storedCerts[activeCertKey] = e.target.result;
+        const img = document.getElementById("cert-preview-img");
+        const placeholder = document.getElementById("cert-placeholder-text");
+        img.src = e.target.result;
+        img.classList.remove("hidden");
+        placeholder.classList.add("hidden");
+        showToast("CERTIFICATE PREVIEW ATTACHED");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    const certModalEl = document.getElementById("cert-modal");
+    if (certModalEl) {
+      certModalEl.addEventListener("click", (e) => {
+        if (e.target.id === "cert-modal") closeCertModal();
+      });
+    }
+
+    // 9. Contact Form Handler (Opens pre-filled mailto & shows confirmation toast)
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById("sender-name").value.trim();
+      const email = document.getElementById("sender-email").value.trim();
+      const msg = document.getElementById("sender-msg").value.trim();
+      const subject = encodeURIComponent("Portfolio Inquiry from " + name);
+      const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\nMessage:\n${msg}`);
+      showToast("OPENING MAIL CLIENT FOR SHIVAM BIND...");
+      window.location.href = `mailto:shivambind9092@gmail.com?subject=${subject}&body=${body}`;
+    }
+  </script>
+
+</body></html>
